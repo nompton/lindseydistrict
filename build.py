@@ -108,6 +108,7 @@ window.addEventListener('load', function () {
 
     generate_biz_pages()
     generate_category_pages()
+    stamp_brokerage()
     stamp_assets()
     log("done. Commit + push to deploy.")
 
@@ -159,6 +160,7 @@ BIZ_FOOTER = """<footer class="site-footer">
   <div class="wrap footer-bottom" style="border:0">
     <a href="/" style="color:var(--gold)">Lindsey Street District</a> · Norman, Oklahoma ·
     <a href="/#directory" style="color:#d9cdbd">Browse the directory</a>
+    <br><!--BROKERAGE:START--><!--BROKERAGE:END-->
   </div>
 </footer>
 <button id="toTop" class="to-top" aria-label="Back to top">↑</button>
@@ -412,6 +414,78 @@ def generate_category_pages():
         items = sorted([b for b in businesses if b["category"] == k], key=lambda b: (not b.get("featured"), b["name"].lower()))
         open(os.path.join(outdir, CATEGORY_PAGES[k]["slug"] + ".html"), "w").write(category_page_html(k, items, cats, keys))
     log(f"generated {len(keys)} category pages in /category")
+
+
+# ---- brokerage identity (pulled from ATLAS) --------------------------------
+# GRID's name / office address / phone / email / license come from ATLAS at
+# build time (GET /api/brokerage) and are stamped into every page's footer and
+# the /invest RealEstateAgent JSON-LD, between <!--BROKERAGE:START/END--> and
+# <!--BROKERAGE_LD:START/END--> markers. If ATLAS is slow (>3s) or down the
+# build uses FALLBACK_BROKERAGE — it never fails the build.
+BROKERAGE_URL = "https://portal.thegridre.com/api/brokerage"
+FALLBACK_BROKERAGE = {
+    "name": "GRID Real Estate LLC",
+    "address_street": "1263 S Eastern Ave. Suite B",
+    "address_city": "Moore",
+    "address_state": "OK",
+    "address_zip": "73160",
+    "phone": "(405) 310-1221",
+    "email": "info@thegridre.com",
+    "website": "https://www.thegridre.com",
+    "orec_license": "212866",
+}
+
+def get_brokerage():
+    import urllib.request
+    out = dict(FALLBACK_BROKERAGE)
+    try:
+        req = urllib.request.Request(BROKERAGE_URL, headers={"User-Agent": "lindseydistrict-build"})
+        with urllib.request.urlopen(req, timeout=3) as r:
+            j = json.loads(r.read().decode("utf-8"))
+        b = (j or {}).get("brokerage") if (j or {}).get("ok") else None
+        if not b:
+            log("brokerage: ATLAS returned nothing — using fallback"); return out
+        for k in out:
+            v = b.get(k)
+            if isinstance(v, str) and v.strip(): out[k] = v.strip()
+        log(f"brokerage: pulled from ATLAS ({out['name']}, {out['address_city']})")
+    except Exception as e:
+        log(f"brokerage: fetch failed ({e.__class__.__name__}) — using fallback")
+    return out
+
+def stamp_brokerage():
+    b = get_brokerage()
+    digits = re.sub(r"\D", "", b["phone"])[-10:]
+    addr = f'{b["address_street"]}, {b["address_city"]}, {b["address_state"]} {b["address_zip"]}'
+    lic = f' · OREC license #{esc(b["orec_license"])}' if b["orec_license"] else ""
+    foot = (f'<span class="footer-brokerage">Real estate services by {esc(b["name"])} · {esc(addr)} · '
+            f'<a href="tel:{digits}" style="color:inherit">{esc(b["phone"])}</a> · '
+            f'<a href="mailto:{esc(b["email"])}" style="color:inherit">{esc(b["email"])}</a>{lic}</span>')
+    ld = {
+        "@context": "https://schema.org", "@type": "RealEstateAgent",
+        "name": f'{b["name"]} — Lindsey Street District', "areaServed": "Norman, Oklahoma",
+        "url": "https://lindseydistrict.com/invest", "telephone": f"+1{digits}", "email": b["email"],
+        "address": {"@type": "PostalAddress", "streetAddress": b["address_street"], "addressLocality": b["address_city"],
+                    "addressRegion": b["address_state"], "postalCode": b["address_zip"], "addressCountry": "US"},
+        "sameAs": [b["website"]],
+    }
+    if b["orec_license"]:
+        ld["identifier"] = {"@type": "PropertyValue", "name": "OREC license", "value": b["orec_license"]}
+    ld_html = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + '</script>'
+    files = [os.path.join(ROOT, f) for f in ("index.html", "invest.html", "submit.html", "404.html")]
+    for sub in ("biz", "category"):
+        d = os.path.join(ROOT, sub)
+        if os.path.isdir(d):
+            files += [os.path.join(d, f) for f in os.listdir(d) if f.endswith(".html")]
+    n = 0
+    for f in files:
+        if not os.path.exists(f): continue
+        t = open(f).read()
+        t2 = re.sub(r"<!--BROKERAGE:START-->.*?<!--BROKERAGE:END-->", lambda m: "<!--BROKERAGE:START-->" + foot + "<!--BROKERAGE:END-->", t, flags=re.S)
+        t2 = re.sub(r"<!--BROKERAGE_LD:START-->.*?<!--BROKERAGE_LD:END-->", lambda m: "<!--BROKERAGE_LD:START-->" + ld_html + "<!--BROKERAGE_LD:END-->", t2, flags=re.S)
+        if t2 != t:
+            open(f, "w").write(t2); n += 1
+    log(f"stamped brokerage identity into {n} files")
 
 
 # ---- cache-busting: fingerprint CSS/JS references --------------------------

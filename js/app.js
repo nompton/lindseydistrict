@@ -745,6 +745,7 @@
     try { window.gtag && window.gtag("event", "generate_lead", { form: kind }); } catch {}
     try { window.fbq && window.fbq("track", "Lead", { content_name: kind }); } catch {}
     try { localStorage.setItem(SENT_KEY, String(Date.now())); } catch {}
+    const si = document.querySelector(".slidein"); if (si) si.remove();
   }
 
   // ---- home value ----

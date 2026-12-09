@@ -31,7 +31,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Bebas+Neue&family=Work+Sans:wght@400;500;600;700&family=Yellowtail&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<link rel="stylesheet" href="css/styles.css?v=11778d0b">
+<link rel="stylesheet" href="css/styles.css?v=250506ef">
 
 <script type="application/ld+json">
 {
@@ -97,6 +97,11 @@
       <a class="btn btn--red" href="#directory">Explore the Directory</a>
       <a class="btn btn--ghost" href="#map-section">See the Map</a>
     </div>
+    <div class="hero-homes">
+      <span class="hero-homes-lbl">Homes near Lindsey:</span>
+      <a href="#home-value">What&rsquo;s my home worth?</a>
+      <a href="#homes">Get new listings &amp; sales</a>
+    </div>
   </div>
   <div class="hero-strip">
     <span>★ EAT</span><span>★ SHOP</span><span>★ SERVICES</span><span>★ WELLNESS</span><span>★ GATHER</span>
@@ -120,6 +125,45 @@
     <figure class="about-art">
       <img src="assets/good-times-await.png" alt="Historic Lindsey Street District — Good Times Await, the gateway to Norman" loading="lazy" decoding="async" width="1000" height="1000">
     </figure>
+  </div>
+</section>
+
+<!-- ===== Home value (seller ask) ===== -->
+<section class="section section--tint hv-band" id="home-value">
+  <div class="wrap hv-wrap">
+    <div class="hv-copy">
+      <p class="eyebrow">Own a home near Lindsey?</p>
+      <h2 class="section-title">What&rsquo;s your home near <span class="script">Lindsey Street</span> worth?</h2>
+      <p>Type your address for an instant estimate built from recorded Cleveland County sales. Free, no obligation.</p>
+    </div>
+    <div class="hv-box">
+      <form id="hvForm" class="hv-row" novalidate>
+        <input id="hvAddr" name="address" type="text" autocomplete="street-address" aria-label="Your home address" placeholder="Your address, e.g. 742 S Lahoma Ave">
+        <button class="btn btn--red" type="submit">Get my estimate</button>
+      </form>
+      <div id="hvResult" class="hv-result" aria-live="polite" hidden></div>
+      <div id="hvThanks" class="form-success" role="status" hidden></div>
+      <form id="hvLead" class="hv-lead" novalidate hidden>
+        <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <input type="hidden" name="form_rendered_at" value="">
+        <p class="hv-lead-title" id="hvLeadTitle">Get the full report, plus a monthly update on its value</p>
+        <p class="hv-lead-sub">A GRID Real Estate agent checks the estimate against your home&rsquo;s updates and the newest nearby sales.</p>
+        <div class="form-grid">
+          <div class="field"><label for="hv-name">Name *</label><input id="hv-name" name="name" autocomplete="name" required></div>
+          <div class="field"><label for="hv-email">Email</label><input id="hv-email" name="email" type="email" autocomplete="email" placeholder="For the report"></div>
+          <div class="field full"><label for="hv-phone">Phone (optional)</label><input id="hv-phone" name="phone" type="tel" autocomplete="tel"></div>
+          <div class="hv-sms" style="grid-column:1/-1" hidden>
+            <label class="hv-check"><input type="checkbox" name="sms_consent" value="yes"><span>Text me too. GRID Real Estate may text this number about my request. Msg &amp; data rates may apply; reply STOP to opt out.</span></label>
+          </div>
+        </div>
+        <div class="hv-actions">
+          <div class="cf-turnstile" data-sitekey="0x4AAAAAAFoF10j_tuosuTSk"></div>
+          <button class="btn btn--red" type="submit">Send me the full report</button>
+        </div>
+        <p class="form-note hv-err" hidden></p>
+        <p class="form-note">Email or phone is enough.</p>
+      </form>
+    </div>
   </div>
 </section>
 
@@ -2055,6 +2099,38 @@
   <p style="max-width:62ch">Walkable, minutes from the OU campus, with groceries, restaurants, banks and services along Lindsey Street. Whether you're after an apartment, a rental house, a place near campus, or a home to buy, GRID Real Estate will send you what's available in the district.</p>
   <p id="homeStat" class="home-stat" hidden></p>
 
+  <div class="buy-box" id="homes">
+    <h3 class="buy-title">Get new homes for sale &amp; sales near Lindsey Street</h3>
+    <p class="buy-sub">New listings and recorded sales near the district, by email or text as they happen. <a href="#home-value">Own a home here? See what it&rsquo;s worth &rarr;</a></p>
+    <div id="buyThanks" class="form-success" role="status" hidden></div>
+    <form id="buyForm" novalidate>
+      <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <input type="hidden" name="form_rendered_at" value="">
+      <div class="buy-row">
+        <input name="name" autocomplete="name" aria-label="Your name" placeholder="Your name" required>
+        <input name="contact" autocomplete="email" aria-label="Email or mobile number" placeholder="Email or mobile number" required>
+        <button class="btn btn--red" type="submit">Send me listings</button>
+      </div>
+      <div class="buy-sms" hidden>
+        <label class="hv-check"><input type="checkbox" name="sms_consent" value="yes"><span>Text me too. GRID Real Estate may text this number about new homes. Msg &amp; data rates may apply; reply STOP to opt out.</span></label>
+      </div>
+      <details class="buy-more">
+        <summary>Narrow it down (optional)</summary>
+        <div class="buy-grid">
+          <select name="price_range" aria-label="Price range"><option value="">Any price</option><option>Under $200K</option><option>$200K–$300K</option><option>$300K–$400K</option><option>$400K–$500K</option><option>$500K–$750K</option><option>$750K+</option></select>
+          <select name="beds" aria-label="Bedrooms"><option value="">Any beds</option><option value="2+">2+ beds</option><option value="3+">3+ beds</option><option value="4+">4+ beds</option><option value="5+">5+ beds</option></select>
+          <select name="timeframe" aria-label="Timeframe"><option value="">Any timeframe</option><option>Within 3 months</option><option>3–6 months</option><option>6–12 months</option><option>Just watching the market</option></select>
+          <select name="preapproved" aria-label="Pre-approved for a loan?"><option value="">Pre-approved?</option><option value="yes">Pre-approved: yes</option><option value="not yet">Pre-approved: not yet</option><option value="no">Paying cash / not needed</option></select>
+        </div>
+        <label class="hv-check"><input type="checkbox" name="also_selling" value="yes"><span>I also have a home to sell</span></label>
+      </details>
+      <div class="buy-ts"><div class="cf-turnstile" data-sitekey="0x4AAAAAAFoF10j_tuosuTSk"></div></div>
+      <p class="form-note buy-err" hidden></p>
+    </form>
+  </div>
+
+  <p class="live-rent-lbl">Renting, or want an agent to match you by hand? Tell us below.</p>
+
   <div id="liveSuccess" class="form-success" hidden>
     <strong>Got it! 🎉</strong> A GRID Real Estate agent will reach out with places that match what you asked for.
   </div>
@@ -2346,6 +2422,6 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="js/data.js?v=f9496fd1"></script>
-<script src="js/app.js?v=1fc87196"></script>
+<script src="js/app.js?v=539cdaa9"></script>
 </body>
 </html>

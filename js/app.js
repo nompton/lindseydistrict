@@ -700,3 +700,181 @@
     });
   });
 })();
+
+/* ---------- Homes near Lindsey: home value (seller) + new listings (buyer) ----------
+   Instant estimate from GRID's Atlas (read-only), then the full report + monthly
+   value updates (contact/submit form_type 'home_value'); new listings & sales
+   (form_type 'buyer'). Phones get a sticky Call / Text / home-value bar; one
+   gentle slide-in after half the page, at most once a week, never on load.
+   Copy rule (fair housing): homes and places only. */
+(function () {
+  const hvForm = document.getElementById("hvForm");
+  if (!hvForm) return;
+  const ATLAS = "https://portal.thegridre.com";
+  const SITE_KEY = "150d6505d2c0416481881cf6e24f6937";
+  const NBHD = "Lindsey Street District";
+  const WEEK = 7 * 864e5, SLIDE_KEY = "grid-slidein-closed", SENT_KEY = "grid-lead-sent";
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const money = (n) => "$" + Math.round(Number(n) || 0).toLocaleString("en-US");
+  const first = (n) => (n || "").trim().split(/\s+/)[0] || "";
+  // Phone comes from the Atlas brokerage stamp in the footer (build.py).
+  const telA = document.querySelector('.footer-brokerage a[href^="tel:"]');
+  const phoneShown = telA ? telA.textContent.trim() : "";
+  const digits = telA ? telA.getAttribute("href").replace(/\D/g, "") : "";
+  const e164 = digits.length === 10 ? "1" + digits : digits;
+  const talk = phoneShown ? ` Rather talk now? Call or text <a href="tel:+${e164}">${esc(phoneShown)}</a>.` : "";
+
+  document.querySelectorAll('#home-value input[name="form_rendered_at"], #homes input[name="form_rendered_at"]').forEach((i) => { if (!i.value) i.value = Date.now(); });
+  function guards(f) {
+    return {
+      website: ((f.querySelector('input[name="website"]') || {}).value || "").trim(),
+      form_rendered_at: (f.querySelector('input[name="form_rendered_at"]') || {}).value || "",
+      cf_turnstile_response: (f.querySelector('[name="cf-turnstile-response"]') || {}).value || "",
+    };
+  }
+  async function send(payload) {
+    const body = { site: "Lindsey District", site_key: SITE_KEY, neighborhood: NBHD, ...payload };
+    Object.keys(body).forEach((k) => { if (body[k] === "" || body[k] == null) delete body[k]; });
+    try {
+      const r = await fetch(ATLAS + "/api/public/contact/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const d = await r.json().catch(() => null);
+      return { ok: r.ok && !!(d && d.ok), error: (d && d.error) || "" };
+    } catch { return { ok: false, error: "" }; }
+  }
+  function tracked(kind) {
+    try { window.gtag && window.gtag("event", "generate_lead", { form: kind }); } catch {}
+    try { window.fbq && window.fbq("track", "Lead", { content_name: kind }); } catch {}
+    try { localStorage.setItem(SENT_KEY, String(Date.now())); } catch {}
+  }
+
+  // ---- home value ----
+  const addr = document.getElementById("hvAddr"), result = document.getElementById("hvResult");
+  const lead = document.getElementById("hvLead"), thanks = document.getElementById("hvThanks");
+  let lastAddr = "", lastEst = null;
+  function basis(e) {
+    const area = e.subdivision || "the area";
+    if (e.newConstruction) return `This looks like a newer home the county hasn't fully recorded, so the estimate leans on its recent sale and nearby ${esc(area)} sales.`;
+    if (e.method === "comps") return `Based on ${e.compCount || "recent"} recorded ${e.compCount === 1 ? "sale" : "sales"} in and around ${esc(area)}.`;
+    if (e.method === "similar") return `${esc(area)} has had few recent sales, so this also draws on similar nearby neighborhoods.`;
+    return "Recent sales nearby are thin, so this leans on the county's assessed value.";
+  }
+  async function estimate(a) {
+    a = (a || "").trim();
+    if (a.length < 5) { addr.focus(); return; }
+    lastAddr = a; addr.value = a; lastEst = null;
+    const btn = hvForm.querySelector("button"); btn.disabled = true; btn.textContent = "Checking sales…";
+    result.hidden = false; result.innerHTML = "<p class='hv-basis' style='margin:0'>Checking recent recorded sales…</p>";
+    try {
+      const r = await fetch(ATLAS + "/api/public/home-value/estimate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ address: a }) });
+      const d = await r.json();
+      if (d && d.ok && d.matched && d.estimate && d.estimate.mid) {
+        const e = (lastEst = d.estimate);
+        const chips = [e.beds && e.beds + " bd", e.baths && e.baths + " ba", e.sqft && Number(e.sqft).toLocaleString() + " sq ft", e.yearBuilt && "built " + e.yearBuilt].filter(Boolean);
+        result.innerHTML = `<div class="eyebrow" style="margin:0">Instant estimate</div>
+          <div class="hv-nums"><div><small>Low</small><b>${money(e.low)}</b></div><div class="mid"><small>Most likely</small><b>${money(e.mid)}</b></div><div><small>High</small><b>${money(e.high)}</b></div></div>
+          ${chips.length ? `<div class="hv-chips">${chips.map((c) => `<span>${esc(c)}</span>`).join("")}</div>` : ""}
+          <p class="hv-basis">${basis(e)} An automated estimate, not an appraisal: it can't see updates or condition.</p>`;
+        document.getElementById("hvLeadTitle").textContent = "Get the full report, plus a monthly update on its value";
+      } else {
+        result.innerHTML = "<p class='hv-basis' style='margin:0'>We couldn't match that address to county records automatically. Add your details and a GRID agent will prepare the estimate by hand.</p>";
+        document.getElementById("hvLeadTitle").textContent = "Get your home's value from a GRID agent";
+      }
+    } catch {
+      result.innerHTML = "<p class='hv-basis' style='margin:0'>The estimator didn't answer just now. Add your details and a GRID agent will send your home's value.</p>";
+      document.getElementById("hvLeadTitle").textContent = "Get your home's value from a GRID agent";
+    }
+    btn.disabled = false; btn.textContent = "Get my estimate";
+    thanks.hidden = true; lead.hidden = false;
+    try { lead.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch {}
+  }
+  hvForm.addEventListener("submit", (e) => { e.preventDefault(); estimate(addr.value); });
+  const hvPhone = lead.querySelector('input[name="phone"]'), hvSms = lead.querySelector(".hv-sms");
+  hvPhone.addEventListener("input", () => { hvSms.hidden = hvPhone.value.replace(/\D/g, "").length < 10; });
+  lead.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(lead).entries());
+    const err = lead.querySelector(".hv-err");
+    const name = (f.name || "").trim(), email = (f.email || "").trim(), phone = (f.phone || "").trim();
+    if (!name || (!email && !phone)) { err.textContent = "Add your name and an email or phone."; err.hidden = false; return; }
+    const btn = lead.querySelector('button[type="submit"]'); btn.disabled = true; btn.textContent = "Sending…"; err.hidden = true;
+    const est = lastEst ? `Instant estimate shown: ${money(lastEst.low)} to ${money(lastEst.high)} (most likely ${money(lastEst.mid)}).` : "No instant estimate matched; prepare one by hand.";
+    const res = await send({ ...guards(lead), form_type: "home_value", property_address: lastAddr, name, email, phone,
+      sms_consent: phone && f.sms_consent ? true : "", interest: "Home value / selling near Lindsey Street", message: est });
+    btn.disabled = false; btn.textContent = "Send me the full report";
+    if (!res.ok) { err.textContent = (res.error || "That didn't go through.") + (phoneShown ? ` Or call ${phoneShown}.` : ""); err.hidden = false; return; }
+    tracked("home_value");
+    lead.reset(); lead.hidden = true;
+    thanks.innerHTML = `<strong>Thanks${name ? ", " + esc(first(name)) : ""}. Your report is being prepared.</strong> A GRID Real Estate agent will review ${esc(lastAddr)} against the latest nearby sales and reach out within one business day${phone ? " by phone or text" : ""}${email ? `, with the full report to ${esc(email)}` : ""}.${email ? " You'll also get a short monthly update on its value by email; unsubscribe anytime." : ""}${talk}<br><a href="#homes">Planning a move? Get new listings &amp; sales near Lindsey &rarr;</a>`;
+    thanks.hidden = false;
+  });
+
+  // ---- buyer ----
+  const bf = document.getElementById("buyForm"), bThanks = document.getElementById("buyThanks");
+  if (bf) {
+    const split = (v) => {
+      v = (v || "").trim();
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return { email: v };
+      const d = v.replace(/\D/g, "");
+      return d.length === 10 || (d.length === 11 && d[0] === "1") ? { phone: v } : null;
+    };
+    const c = bf.querySelector('input[name="contact"]'), bs = bf.querySelector(".buy-sms");
+    c.addEventListener("input", () => { const s = split(c.value); bs.hidden = !(s && s.phone); });
+    bf.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const f = Object.fromEntries(new FormData(bf).entries());
+      const err = bf.querySelector(".buy-err"), name = (f.name || "").trim(), ct = split(f.contact);
+      if (!name || !ct) { err.textContent = "Add your name and an email or a 10-digit mobile number."; err.hidden = false; return; }
+      const btn = bf.querySelector('button[type="submit"]'); btn.disabled = true; btn.textContent = "Sending…"; err.hidden = true;
+      const res = await send({ ...guards(bf), form_type: "buyer", name, email: ct.email || "", phone: ct.phone || "",
+        sms_consent: ct.phone && f.sms_consent ? true : "", price_range: f.price_range, beds: f.beds, timeframe: f.timeframe,
+        preapproved: f.preapproved, also_selling: f.also_selling ? "yes" : "", desired_move_in: f.timeframe,
+        interest: ["Homes near Lindsey Street", f.price_range, f.beds && f.beds + " beds"].filter(Boolean).join(" · "),
+        message: ["Asked: new listings and sales near Lindsey Street", f.preapproved && "Pre-approved: " + f.preapproved, f.also_selling && "Also has a home to sell."].filter(Boolean).join("\n") });
+      btn.disabled = false; btn.textContent = "Send me listings";
+      if (!res.ok) { err.textContent = (res.error || "That didn't go through.") + (phoneShown ? ` Or call ${phoneShown}.` : ""); err.hidden = false; return; }
+      tracked("buyer");
+      bf.hidden = true;
+      bThanks.innerHTML = `<strong>You're on the list${name ? ", " + esc(first(name)) : ""}.</strong> New listings and sales near Lindsey Street will go to ${esc(ct.email || ct.phone)}. A GRID Real Estate agent will also reach out within one business day to ask what you're looking for, so the homes we send fit your search.${talk}<br><a href="#home-value">Own a home now? See what it's worth &rarr;</a>`;
+      bThanks.hidden = false;
+    });
+  }
+
+  // ---- phones: sticky Call / Text / home value ----
+  if (e164) {
+    const bar = document.createElement("nav");
+    bar.className = "lead-bar"; bar.setAttribute("aria-label", "Contact GRID Real Estate");
+    bar.innerHTML = `<a href="tel:+${e164}">Call</a><a href="sms:+${e164}">Text</a><a class="primary" href="#home-value">My home's value</a>`;
+    document.body.appendChild(bar); document.body.classList.add("has-lead-bar");
+    const on = () => bar.classList.toggle("is-on", window.scrollY > 320);
+    on(); window.addEventListener("scroll", on, { passive: true });
+  }
+
+  // ---- one gentle slide-in ----
+  const recent = (k) => { try { return Date.now() - Number(localStorage.getItem(k) || 0) < WEEK; } catch { return true; } };
+  if (!recent(SLIDE_KEY) && !recent(SENT_KEY)) {
+    const onScroll = () => {
+      const h = document.documentElement.scrollHeight - innerHeight;
+      if (h <= 0 || scrollY / h < 0.5) return;
+      window.removeEventListener("scroll", onScroll);
+      if (recent(SENT_KEY)) return;
+      const box = document.createElement("aside");
+      box.className = "slidein"; box.setAttribute("aria-label", "What's your home near Lindsey Street worth?");
+      box.innerHTML = `<button class="x" type="button" aria-label="Close">&times;</button><h3>What's your home near Lindsey Street worth?</h3><p>Instant estimate from recorded county sales.</p>
+        <form><input name="address" aria-label="Your street address" placeholder="Your street address" autocomplete="street-address"><button class="btn btn--red" type="submit">Go</button></form>
+        <a class="alt" href="#homes">Or get new listings &amp; sales near Lindsey</a>`;
+      document.body.appendChild(box);
+      const close = () => { box.remove(); try { localStorage.setItem(SLIDE_KEY, String(Date.now())); } catch {} };
+      box.querySelector(".x").addEventListener("click", close);
+      box.querySelector(".alt").addEventListener("click", close);
+      box.querySelector("form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const a = box.querySelector("input").value.trim();
+        if (a.length < 5) return;
+        close();
+        document.getElementById("home-value").scrollIntoView({ behavior: "smooth", block: "start" });
+        estimate(a);
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+})();

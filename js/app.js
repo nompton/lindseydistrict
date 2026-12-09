@@ -767,6 +767,7 @@
     result.hidden = false; result.innerHTML = "<p class='hv-basis' style='margin:0'>Checking recent recorded sales…</p>";
     try {
       const r = await fetch(ATLAS + "/api/public/home-value/estimate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ address: a }) });
+      if (!r.ok) throw new Error("estimate " + r.status); // busy / rate-limited: not a "no match"
       const d = await r.json();
       if (d && d.ok && d.matched && d.estimate && d.estimate.mid) {
         const e = (lastEst = d.estimate);

@@ -160,7 +160,7 @@ BIZ_FOOTER = """<footer class="site-footer">
   <div class="wrap footer-bottom" style="border:0">
     <a href="/" style="color:var(--gold)">Lindsey Street District</a> · Norman, Oklahoma ·
     <a href="/#directory" style="color:#d9cdbd">Browse the directory</a>
-    <br><!--BROKERAGE:START--><!--BROKERAGE:END-->
+    <br><!--BROKERAGE:START--><!--BROKERAGE:END--><br><span class="footer-privacy">This site uses cookies and Meta and Google analytics and advertising tools to measure visits and ads. <a href="https://thegridre.com/privacy" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Privacy policy and opt-out</a></span>
   </div>
 </footer>
 <button id="toTop" class="to-top" aria-label="Back to top">↑</button>
@@ -288,6 +288,7 @@ def biz_page_html(b, cats, by_cat, by_center, cat_keys=()):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Bebas+Neue&family=Work+Sans:wght@400;500;600;700&family=Yellowtail&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/styles.css">
+<script src="/js/analytics.js" async></script>
 <script type="application/ld+json">{json.dumps(ld)}</script>
 <script type="application/ld+json">{json.dumps(crumb)}</script>
 </head>
@@ -385,6 +386,7 @@ def category_page_html(key, items, cats, cat_keys):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Bebas+Neue&family=Work+Sans:wght@400;500;600;700&family=Yellowtail&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/styles.css">
+<script src="/js/analytics.js" async></script>
 <script type="application/ld+json">{json.dumps(ld_list, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(ld_crumb, ensure_ascii=False)}</script>
 </head>

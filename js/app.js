@@ -494,6 +494,10 @@
       body: JSON.stringify({ site: "Lindsey District", site_key: GRID_SITE_KEY, ...payload }),
     });
     if (!res.ok) throw new Error();
+    // Which form, never who: no name/email/phone/address goes to Meta or Google.
+    const kind = payload.form_type || payload.interest || "contact";
+    try { window.gtag && window.gtag("event", "generate_lead", { form_type: kind, site_name: location.hostname }); } catch {}
+    try { window.fbq && window.fbq("track", "Lead", { content_name: kind }); } catch {}
   }
 
   // Anti-bot: stamp render time on every lead form at load, and read the decoy +
@@ -742,7 +746,7 @@
     } catch { return { ok: false, error: "" }; }
   }
   function tracked(kind) {
-    try { window.gtag && window.gtag("event", "generate_lead", { form: kind }); } catch {}
+    try { window.gtag && window.gtag("event", "generate_lead", { form_type: kind, site_name: location.hostname }); } catch {}
     try { window.fbq && window.fbq("track", "Lead", { content_name: kind }); } catch {}
     try { localStorage.setItem(SENT_KEY, String(Date.now())); } catch {}
     const si = document.querySelector(".slidein"); if (si) si.remove();
@@ -771,6 +775,8 @@
       const d = await r.json();
       if (d && d.ok && d.matched && d.estimate && d.estimate.mid) {
         const e = (lastEst = d.estimate);
+        try { window.gtag && window.gtag("event", "home_value_estimate", { site_name: location.hostname }); } catch {}
+        try { window.fbq && window.fbq("trackCustom", "HomeValueEstimate"); } catch {}
         const chips = [e.beds && e.beds + " bd", e.baths && e.baths + " ba", e.sqft && Number(e.sqft).toLocaleString() + " sq ft", e.yearBuilt && "built " + e.yearBuilt].filter(Boolean);
         result.innerHTML = `<div class="eyebrow" style="margin:0">Instant estimate</div>
           <div class="hv-nums"><div><small>Low</small><b>${money(e.low)}</b></div><div class="mid"><small>Most likely</small><b>${money(e.mid)}</b></div><div><small>High</small><b>${money(e.high)}</b></div></div>

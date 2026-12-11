@@ -30,7 +30,22 @@
 <link rel="stylesheet" href="css/styles.css?v=250506ef">
 
 <!--BROKERAGE_LD:START--><script type="application/ld+json">{"@context": "https://schema.org", "@type": "RealEstateAgent", "name": "GRID Real Estate LLC — Lindsey Street District", "areaServed": "Norman, Oklahoma", "url": "https://lindseydistrict.com/invest", "telephone": "+14053101221", "email": "info@thegridre.com", "address": {"@type": "PostalAddress", "streetAddress": "1263 S Eastern Ave. Suite B", "addressLocality": "Moore", "addressRegion": "OK", "postalCode": "73160", "addressCountry": "US"}, "sameAs": ["https://www.thegridre.com"], "identifier": {"@type": "PropertyValue", "name": "OREC license", "value": "212866"}}</script><!--BROKERAGE_LD:END-->
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script>
+/* Turnstile starts for each form only when it nears the screen or is touched:
+   the challenge is ~2 MB per widget, so it no longer loads on every page view.
+   A form sent before its token is ready is held for review, never lost. */
+(function(){var q=[],loading=false,ready=false;
+function draw(el){try{turnstile.render(el,{sitekey:el.getAttribute('data-sitekey')})}catch(e){}}
+function start(el){if(el.getAttribute('data-ts-on'))return;el.setAttribute('data-ts-on','1');
+if(ready){draw(el);return}q.push(el);if(loading)return;loading=true;
+window.__gridTsReady=function(){ready=true;q.forEach(draw);q=[]};
+var s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__gridTsReady';s.async=true;document.head.appendChild(s)}
+function init(){var els=[].slice.call(document.querySelectorAll('.cf-turnstile'));if(!els.length)return;
+if(!('IntersectionObserver' in window)){els.forEach(start);return}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);start(e.target)}})},{rootMargin:'300px 0px'});
+els.forEach(function(el){io.observe(el);var f=el.closest('form');if(f){var go=function(){io.unobserve(el);start(el)};f.addEventListener('focusin',go);f.addEventListener('pointerdown',go)}})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+</script>
 <script src="/js/analytics.js" async></script>
 </head>
 <body>

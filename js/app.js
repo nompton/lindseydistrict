@@ -95,7 +95,7 @@
     const p = new URLSearchParams({ business: b.name });
     if (cat) p.set("category", cat.label);
     if (b.address) p.set("address", b.address);
-    return "submit.html?" + p.toString();
+    return "submit?" + p.toString();
   }
 
   function cardHTML(b) {
@@ -119,7 +119,7 @@
           <span class="cat-emoji" aria-hidden="true">${cat.emoji}</span>
         </div>
         <div class="card-body">
-          <h3><a class="card-name" href="biz/${slug(b.name)}.html">${esc(b.name)}</a></h3>
+          <h3><a class="card-name" href="biz/${slug(b.name)}">${esc(b.name)}</a></h3>
           <p class="card-desc">${esc(b.desc || "")}</p>
           <div class="card-meta">${meta.join("")}</div>
           ${links.length ? `<div class="card-links">${links.join("")}</div>` : ""}

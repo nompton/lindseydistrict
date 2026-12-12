@@ -151,7 +151,7 @@ BIZ_HEADER = """<header class="site-header">
       <a href="/#directory">Directory</a>
       <a href="/#map-section">Map</a>
       <a href="/invest">Invest</a>
-      <a class="btn btn--red" href="/submit.html">List Your Business</a>
+      <a class="btn btn--red" href="/submit">List Your Business</a>
     </nav>
   </div>
 </header>"""
@@ -228,7 +228,7 @@ def biz_page_html(b, cats, by_cat, by_center, cat_keys=()):
     rel_html = ""
     if related:
         cards = "".join(
-            f'<div class="biz-related-card"><a href="/biz/{slug(x["name"])}.html">{esc(x["name"])}</a>'
+            f'<div class="biz-related-card"><a href="/biz/{slug(x["name"])}">{esc(x["name"])}</a>'
             + (f'<span class="ra">{esc(re.sub(r", Norman, OK$", "", x.get("address","")))}</span>' if x.get("address") else "")
             + "</div>"
             for x in related)
@@ -239,7 +239,7 @@ def biz_page_html(b, cats, by_cat, by_center, cat_keys=()):
         same = [x for x in by_center.get(b["center"], []) if x["name"] != name][:6]
         if same:
             cards = "".join(
-                f'<div class="biz-related-card"><a href="/biz/{slug(x["name"])}.html">{esc(x["name"])}</a>'
+                f'<div class="biz-related-card"><a href="/biz/{slug(x["name"])}">{esc(x["name"])}</a>'
                 + f'<span class="ra">{esc((cats.get(x["category"],{}) or {}).get("label",""))}</span></div>'
                 for x in same)
             center_html = f'<section class="biz-related"><h2>Also at {esc(b["center"])}</h2><div class="biz-related-grid">{cards}</div></section>'
@@ -261,7 +261,7 @@ def biz_page_html(b, cats, by_cat, by_center, cat_keys=()):
           {"@type": "ListItem", "position": 4, "name": name}] if b["category"] in cat_keys else
          [{"@type": "ListItem", "position": 3, "name": name}])}
 
-    claim = f'/submit.html?business={quote(name)}&category={quote(cat["label"])}'
+    claim = f'/submit?business={quote(name)}&category={quote(cat["label"])}'
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -353,7 +353,7 @@ def category_page_html(key, items, cats, cat_keys):
         tel = re.sub(r"[^0-9+]", "", x.get("phone", ""))
         phone = f'<span class="ra"><a href="tel:{esc(tel)}">{esc(x["phone"])}</a></span>' if x.get("phone") else ""
         fav = ' <span class="cat-fav">★ Local Favorite</span>' if x.get("featured") else ""
-        cards.append(f'<div class="biz-related-card"><a href="/biz/{slug(x["name"])}.html">{esc(x["name"])}</a>{fav}'
+        cards.append(f'<div class="biz-related-card"><a href="/biz/{slug(x["name"])}">{esc(x["name"])}</a>{fav}'
                      f'<span class="ra">{esc(sub)}</span>{phone}</div>')
     others = " · ".join(f'<a href="{category_url(k)}">{esc(cats.get(k, {}).get("label", k))}</a>' for k in cat_keys if k != key)
     ld_list = {"@context": "https://schema.org", "@type": "ItemList", "name": c["h1"], "numberOfItems": n,
@@ -398,7 +398,7 @@ def category_page_html(key, items, cats, cat_keys):
   <h1 class="biz-name">{esc(c['h1'])}</h1>
   <p class="biz-intro">{esc(c['blurb'])} {n} businesses along W Lindsey Street in Norman, Oklahoma, from the OU campus west to I-35.</p>
   <div class="biz-related-grid cat-grid">{''.join(cards)}</div>
-  <div class="biz-claim">Run a {esc(cat['label'].lower())} business on Lindsey that's missing or out of date here? <a href="/submit.html">List or update it free →</a></div>
+  <div class="biz-claim">Run a {esc(cat['label'].lower())} business on Lindsey that's missing or out of date here? <a href="/submit">List or update it free →</a></div>
   <p class="cat-links">More on Lindsey Street: {others}</p>
   <a class="biz-back" href="/#directory">← Back to the full directory</a>
 </section>

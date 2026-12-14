@@ -133,7 +133,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
             <label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
           </div>
           <input type="hidden" name="form_rendered_at" value="">
-          <input type="email" name="email" required placeholder="you@email.com" aria-label="Your email address">
+          <input autocomplete="email" type="email" name="email" required placeholder="you@email.com" aria-label="Your email address">
           <div class="cf-turnstile" data-sitekey="0x4AAAAAAFoF10j_tuosuTSk"></div>
           <button class="btn btn--red" type="submit">Unlock Report</button>
         </form>
@@ -174,15 +174,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         </div>
         <div class="field">
           <label for="sp-name">Name *</label>
-          <input id="sp-name" name="name" required>
+          <input autocomplete="name" id="sp-name" name="name" required>
         </div>
         <div class="field">
           <label for="sp-phone">Phone</label>
-          <input id="sp-phone" name="phone" type="tel" placeholder="(405) 555-0100">
+          <input autocomplete="tel" id="sp-phone" name="phone" type="tel" placeholder="(405) 555-0100">
         </div>
         <div class="field full">
           <label for="sp-email">Email *</label>
-          <input id="sp-email" name="email" type="email" required>
+          <input autocomplete="email" id="sp-email" name="email" type="email" required>
         </div>
         <div class="field full">
           <label for="sp-business">Business or property <span style="font-weight:normal;opacity:.6">(optional)</span></label>

@@ -3,3 +3,4 @@
 node_modules/
 /dist/
 __pre.html
+.wrangler/

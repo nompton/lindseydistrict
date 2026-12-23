@@ -39,7 +39,8 @@
 * { box-sizing: border-box; }
 
 html { scroll-behavior: smooth; }
-html, body { overflow-x: hidden; max-width: 100%; }
+/* clip, not hidden: hidden makes body its own scroller and the sticky header scrolls away */
+html, body { overflow-x: hidden; overflow-x: clip; max-width: 100%; }
 
 /* ---------- Accessibility: visible keyboard focus + reduced motion ---------- */
 a:focus-visible, button:focus-visible, [tabindex]:focus-visible,

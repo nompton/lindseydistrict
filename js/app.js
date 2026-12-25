@@ -860,18 +860,26 @@
   // ---- one gentle slide-in ----
   const recent = (k) => { try { return Date.now() - Number(localStorage.getItem(k) || 0) < WEEK; } catch { return true; } };
   if (!recent(SLIDE_KEY) && !recent(SENT_KEY)) {
+    let box = null;
+    // Never cover a form: wait while one is on screen, and step aside when one scrolls in,
+    // unless they are typing in this box.
+    const formOnScreen = () => [...document.querySelectorAll("form")].some((f) => {
+      if (box && box.contains(f)) return false;
+      const r = f.getBoundingClientRect();
+      return r.height > 0 && r.top < innerHeight && r.bottom > 0;
+    });
     const onScroll = () => {
+      if (box) { if (!box.contains(document.activeElement)) box.style.display = formOnScreen() ? "none" : ""; return; }
       const h = document.documentElement.scrollHeight - innerHeight;
-      if (h <= 0 || scrollY / h < 0.5) return;
-      window.removeEventListener("scroll", onScroll);
+      if (h <= 0 || scrollY / h < 0.5 || formOnScreen()) return;
       if (recent(SENT_KEY)) return;
-      const box = document.createElement("aside");
+      box = document.createElement("aside");
       box.className = "slidein"; box.setAttribute("aria-label", "What's your home near Lindsey Street worth?");
       box.innerHTML = `<button class="x" type="button" aria-label="Close">&times;</button><h3>What's your home near Lindsey Street worth?</h3><p>Instant estimate from recorded county sales.</p>
         <form><input name="address" aria-label="Your street address" placeholder="Your street address" autocomplete="street-address"><button class="btn btn--red" type="submit">Go</button></form>
         <a class="alt" href="#homes">Or get new listings &amp; sales near Lindsey</a>`;
       document.body.appendChild(box);
-      const close = () => { box.remove(); try { localStorage.setItem(SLIDE_KEY, String(Date.now())); } catch {} };
+      const close = () => { window.removeEventListener("scroll", onScroll); box.remove(); try { localStorage.setItem(SLIDE_KEY, String(Date.now())); } catch {} };
       box.querySelector(".x").addEventListener("click", close);
       box.querySelector(".alt").addEventListener("click", close);
       box.querySelector("form").addEventListener("submit", (e) => {

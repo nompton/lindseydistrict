@@ -213,7 +213,7 @@ def biz_page_html(b, cats, by_cat, by_center, cat_keys=()):
 
     actions = []
     if addr:
-        actions.append(f'<a class="btn btn--teal" href="https://maps.google.com/?q={esc(addr)}" target="_blank" rel="noopener">Directions ↗</a>')
+        actions.append(f'<a class="btn btn--teal" href="https://maps.google.com/?q={quote(addr, safe="")}" target="_blank" rel="noopener">Directions ↗</a>')
     if b.get("phone"):
         actions.append(f'<a class="btn btn--outline" href="tel:{esc(tel)}">Call</a>')
     if b.get("website"):

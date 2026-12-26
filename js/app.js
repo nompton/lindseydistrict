@@ -487,13 +487,29 @@
      real estate + property management business. */
   const LEAD_ENDPOINT = "https://portal.thegridre.com/api/public/contact/submit";
   const GRID_SITE_KEY = "150d6505d2c0416481881cf6e24f6937";
+  // A form that doesn't go through says so under the form and gives the phone.
+  function showFormError(f, err) {
+    let p = f.querySelector(".form-error");
+    if (!p) { p = document.createElement("p"); p.className = "form-error"; p.setAttribute("role", "alert"); f.append(p); }
+    p.textContent = ((err && err.userMessage) || "That didn't go through. Please try again.") + " Or call or text ";
+    const a = document.createElement("a");
+    a.href = "tel:4053101221"; a.textContent = "(405) 310-1221";
+    p.append(a, ".");
+  }
+  document.addEventListener("submit", (e) => { const p = e.target.querySelector && e.target.querySelector(".form-error"); if (p) p.remove(); }, true);
+
   async function postLead(payload) {
     const res = await fetch(LEAD_ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ site: "Lindsey District", site_key: GRID_SITE_KEY, ...payload }),
     });
-    if (!res.ok) throw new Error();
+    if (!res.ok) {
+      const d = await res.json().catch(() => null);
+      const err = new Error("lead not accepted");
+      err.userMessage = (d && d.error) || "";
+      throw err;
+    }
     // Which form, never who: no name/email/phone/address goes to Meta or Google.
     const kind = payload.form_type || payload.interest || "contact";
     try { window.gtag && window.gtag("event", "generate_lead", { form_type: kind, site_name: location.hostname }); } catch {}
@@ -550,9 +566,9 @@
         if (ok) { ok.hidden = false; ok.scrollIntoView({ behavior: "smooth", block: "center" }); }
         form.reset();
         if (btn) btn.textContent = "Submitted ✓";
-      } catch {
+      } catch (err) {
         if (btn) { btn.disabled = false; btn.textContent = "Submit Listing"; }
-        alert("Something went wrong — please email hello@lindseydistrict.com and we'll add you.");
+        showFormError(form, err);
       }
     });
   }
@@ -588,8 +604,9 @@
         if (ok) { ok.hidden = false; ok.scrollIntoView({ behavior: "smooth", block: "center" }); }
         sform.reset();
         if (btn) btn.textContent = "Sent ✓";
-      } catch {
+      } catch (err) {
         if (btn) { btn.disabled = false; btn.textContent = "Get in touch"; }
+        showFormError(sform, err);
       }
     });
   }
@@ -624,8 +641,9 @@
         if (ok) { ok.hidden = false; ok.scrollIntoView({ behavior: "smooth", block: "center" }); }
         lform.reset();
         if (btn) btn.textContent = "Sent ✓";
-      } catch {
+      } catch (err) {
         if (btn) { btn.disabled = false; btn.textContent = "Find my place"; }
+        showFormError(lform, err);
       }
     });
   }
@@ -658,8 +676,9 @@
         if (ok) { ok.hidden = false; ok.scrollIntoView({ behavior: "smooth", block: "center" }); }
         mform.reset();
         if (btn) btn.textContent = "Sent ✓";
-      } catch {
+      } catch (err) {
         if (btn) { btn.disabled = false; btn.textContent = "Request a proposal"; }
+        showFormError(mform, err);
       }
     });
   }
@@ -672,6 +691,10 @@
       e.preventDefault();
       const input = nf.querySelector('input[type="email"]');
       const email = (input && input.value || "").trim();
+      // Atlas turns away a sign-up with no name, so ask for one.
+      const nameInput = nf.querySelector('input[name="name"]');
+      const name = (nameInput && nameInput.value || "").trim();
+      if (nameInput && !name) { nameInput.focus(); return; }
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         if (input) input.focus();
         return;
@@ -687,6 +710,7 @@
           lead_type: interest === "market-report" ? "investor" : "newsletter",
           interest: interest,
           subject: subjects[interest] || "Lindsey List signup",
+          name: name,
           email: email,
           message: "Via lindseydistrict.com" + (interest !== "newsletter" ? " (" + interest + ")" : ""),
         });
@@ -697,9 +721,9 @@
         // Reveal whatever this form gates.
         if (nf.dataset.unlock === "report") { if (typeof unlockReport === "function") unlockReport(); }
         else unlockDeals();
-      } catch {
+      } catch (err) {
         if (btn) { btn.disabled = false; btn.textContent = original || "Subscribe"; }
-        alert("Hmm, that didn't go through — please try again in a moment.");
+        showFormError(nf, err);
       }
     });
   });

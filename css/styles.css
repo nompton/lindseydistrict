@@ -320,7 +320,7 @@ h1, h2, h3 { line-height: 1.05; margin: 0 0 .5rem; }
 .deals-lock-card .lock-icon { font-size: 2.1rem; line-height: 1; }
 .deals-lock-card h3 { font-family: var(--font-slab); color: var(--charcoal); font-size: 1.35rem; margin: .3rem 0 0; }
 .deals-lock-card .signup { justify-content: center; }
-.deals-lock-card .signup input[type="email"] { border-color: var(--cream-2); }
+.deals-lock-card .signup :is(input[type="email"], .signup-name) { border-color: var(--cream-2); }
 .deal-card {
   background: var(--cream); border: 2px dashed var(--red); border-radius: var(--radius);
   padding: 1.3rem 1.2rem 1.1rem; position: relative; box-shadow: var(--shadow-sm);
@@ -346,7 +346,7 @@ h1, h2, h3 { line-height: 1.05; margin: 0 0 .5rem; }
 .report-lock-card .lock-icon { font-size: 2.1rem; line-height: 1; }
 .report-lock-card h3 { font-family: var(--font-slab); color: var(--charcoal); font-size: 1.35rem; margin: .3rem 0 0; }
 .report-lock-card .signup { justify-content: center; }
-.report-lock-card .signup input[type="email"] { border-color: var(--cream-2); }
+.report-lock-card .signup :is(input[type="email"], .signup-name) { border-color: var(--cream-2); }
 .report-glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1rem; margin-bottom: 1.7rem; }
 .rg { background: var(--cream); border: 1px solid var(--cream-2); border-radius: var(--radius); padding: 1rem; text-align: center; }
 .rg-num { font-family: var(--font-slab); font-size: 1.9rem; color: var(--red); line-height: 1; }
@@ -444,13 +444,16 @@ h1, h2, h3 { line-height: 1.05; margin: 0 0 .5rem; }
 .band--gold p { color: #4c3f18; max-width: 46ch; margin: .3rem 0 0; }
 .newsletter { display: grid; grid-template-columns: 1.1fr .9fr; gap: 2rem 2.6rem; align-items: center; }
 .signup { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: .2rem; }
-.signup input[type="email"] {
+.signup :is(input[type="email"], .signup-name) {
   flex: 1 1 220px; min-width: 0; font: inherit;
   padding: .8rem 1.1rem; border-radius: 999px;
   border: 2px solid rgba(20,20,20,.18); background: var(--paper); color: var(--ink);
 }
-.signup input[type="email"]:focus { outline: none; border-color: var(--charcoal); }
+.signup :is(input[type="email"], .signup-name):focus { outline: none; border-color: var(--charcoal); }
+.signup .signup-name { flex: 1 1 130px; }
 .signup .btn { flex: none; }
+.form-error, .footer-signup .form-error, .band--gold .form-error { flex: 1 1 100%; max-width: none; margin: .8rem 0 0; padding: .7rem 1rem; border-radius: 8px; background: #fff; color: #9b1c1c; font-size: .95rem; }
+.form-error a { color: inherit; font-weight: 700; }
 .signup-note { font-size: .82rem; margin: .7rem 0 0; color: #4c3f18; }
 
 /* footer signup */
